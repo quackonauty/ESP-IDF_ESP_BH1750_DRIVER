@@ -1,0 +1,31 @@
+version: "1.0.0"
+
+description: "Lightweight BH1750 ambient light sensor driver for ESP-IDF over I2C. Configurable resolution, measurement time, and Continuous/One-Time modes via Kconfig."
+
+url: "https://github.com/quackonauty/ESP-IDF_ESP_BH1750_DRIVER"
+
+issues: "https://github.com/quackonauty/ESP-IDF_ESP_BH1750_DRIVER/issues"
+
+license: "Apache-2.0"
+
+targets:
+  - esp32
+  - esp32s3
+  - esp32c2
+  - esp32c3
+  - esp32c5
+  - esp32c6
+  - esp32c61
+  - esp32h2
+
+tags:
+  - light
+  - ambient-light
+  - bh1750
+  - i2c
+  - driver
+  - lux
+
+dependencies:
+  idf:
+    version: ">=5.1.0"

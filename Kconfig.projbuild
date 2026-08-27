@@ -1,0 +1,114 @@
+menu "ESP BH1750 Driver"
+
+    # -------------------------------------------------------------------------
+    # I2C
+    # -------------------------------------------------------------------------
+
+    config ESP_BH1750_DRIVER_ADDR
+        hex "BH1750 I2C address (default passed to bh1750_init)"
+        default 0x23
+        help
+            Suggested 7-bit I2C address for the common single-sensor case.
+            0x23: ADDR pin low or floating (default).
+            0x5C: ADDR pin high.
+
+            This is only a default for convenience — bh1750_init() takes
+            the address as an explicit argument, so two BH1750 units can
+            share the same bus: tie one ADDR low and the other high, then
+            call bh1750_init() once per unit with 0x23 and 0x5C.
+
+    config ESP_BH1750_DRIVER_I2C_SCL_SPEED_HZ
+        int "I2C SCL clock speed (Hz)"
+        default 400000
+        range 100000 400000
+
+    config ESP_BH1750_DRIVER_I2C_TIMEOUT_MS
+        int "I2C transaction timeout (ms)"
+        default 100
+        range 10 1000
+
+    # -------------------------------------------------------------------------
+    # Measurement
+    # -------------------------------------------------------------------------
+
+    choice ESP_BH1750_DRIVER_MODE
+        prompt "Measurement mode"
+        default ESP_BH1750_DRIVER_MODE_CONTINUOUS
+        help
+            Continuous: the sensor cycles measurements on its own;
+            bh1750_read() just reads the latest sample. One-Time: the
+            sensor powers down after every measurement; bh1750_read()
+            re-triggers a single conversion and waits (time-based, the
+            BH1750 has no status register) for it to finish. One-Time
+            mode draws less average power for infrequent reads.
+
+        config ESP_BH1750_DRIVER_MODE_CONTINUOUS
+            bool "Continuous — background sampling"
+        config ESP_BH1750_DRIVER_MODE_ONE_TIME
+            bool "One-Time — one-shot conversion per read"
+    endchoice
+
+    choice ESP_BH1750_DRIVER_RESOLUTION
+        prompt "Resolution"
+        default ESP_BH1750_DRIVER_RESOLUTION_HIGH
+        help
+            Trades resolution for conversion time. Applies to both
+            Continuous and One-Time mode.
+
+        config ESP_BH1750_DRIVER_RESOLUTION_LOW
+            bool "Low — 4 lx, ~16 ms typ / 24 ms max"
+        config ESP_BH1750_DRIVER_RESOLUTION_HIGH
+            bool "High — 1 lx, ~120 ms typ / 180 ms max, recommended default"
+        config ESP_BH1750_DRIVER_RESOLUTION_HIGH2
+            bool "High2 — 0.5 lx, ~120 ms typ / 180 ms max"
+    endchoice
+
+    config ESP_BH1750_DRIVER_MTREG
+        int "Measurement time register (MTreg)"
+        default 69
+        range 31 254
+        help
+            Fine-tunes sensitivity and conversion time, both of which
+            scale linearly with this value relative to the default of 69
+            (e.g. 138 doubles both sensitivity and conversion time).
+            Raise it to see through a dark optical window; lower it to
+            avoid saturating under very bright light. bh1750_read()
+            accounts for this value in both the lux formula and the
+            One-Time mode conversion wait.
+
+    # -------------------------------------------------------------------------
+    # Log Level
+    # -------------------------------------------------------------------------
+
+    choice ESP_BH1750_DRIVER_LOG_LEVEL_CHOICE
+        prompt "Log level"
+        default ESP_BH1750_DRIVER_LOG_LEVEL_INFO
+        help
+            Component log verbosity. Controls ESP_LOGx macros inside the
+            driver independently of the global IDF log level.
+            Set to Error in production builds to suppress Info messages.
+
+        config ESP_BH1750_DRIVER_LOG_LEVEL_NONE
+            bool "None"
+        config ESP_BH1750_DRIVER_LOG_LEVEL_ERROR
+            bool "Error"
+        config ESP_BH1750_DRIVER_LOG_LEVEL_WARN
+            bool "Warn"
+        config ESP_BH1750_DRIVER_LOG_LEVEL_INFO
+            bool "Info"
+        config ESP_BH1750_DRIVER_LOG_LEVEL_DEBUG
+            bool "Debug"
+        config ESP_BH1750_DRIVER_LOG_LEVEL_VERBOSE
+            bool "Verbose"
+    endchoice
+
+    config ESP_BH1750_DRIVER_LOG_LEVEL
+        int
+        default 0 if ESP_BH1750_DRIVER_LOG_LEVEL_NONE
+        default 1 if ESP_BH1750_DRIVER_LOG_LEVEL_ERROR
+        default 2 if ESP_BH1750_DRIVER_LOG_LEVEL_WARN
+        default 3 if ESP_BH1750_DRIVER_LOG_LEVEL_INFO
+        default 4 if ESP_BH1750_DRIVER_LOG_LEVEL_DEBUG
+        default 5 if ESP_BH1750_DRIVER_LOG_LEVEL_VERBOSE
+
+endmenu
