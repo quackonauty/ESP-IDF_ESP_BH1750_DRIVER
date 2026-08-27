@@ -140,11 +140,11 @@ esp_err_t bh1750_init(i2c_master_bus_handle_t bus, uint8_t addr, bh1750_handle_t
     if (ret != ESP_OK)
         goto cleanup;
 
-#if CONFIG_ESP_BH1750_DRIVER_MTREG != BH1750_MTREG_DEFAULT
+    /* Always sent, even at the default (69) — harmless, and keeps the
+     * sensor's MTreg in a known state regardless of prior configuration. */
     ret = set_measurement_time(out->dev, CONFIG_ESP_BH1750_DRIVER_MTREG);
     if (ret != ESP_OK)
         goto cleanup;
-#endif
 
 #if !CONFIG_ESP_BH1750_DRIVER_MODE_ONE_TIME
     /* Continuous mode: start it now so the first bh1750_read() doesn't
