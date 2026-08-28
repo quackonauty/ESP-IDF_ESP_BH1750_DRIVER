@@ -1,4 +1,4 @@
-version: "1.0.0"
+version: "1.0.1"
 
 description: "Lightweight BH1750 ambient light sensor driver for ESP-IDF over I2C. Configurable resolution, measurement time, and Continuous/One-Time modes via Kconfig."
 

@@ -3,7 +3,7 @@
 | Supported Targets | ESP32 | ESP32-C2 | ESP32-C3 | ESP32-C5 | ESP32-C6 | ESP32-C61 | ESP32-H2 | ESP32-S3 |
 | ----------------- | ----- | -------- | -------- | -------- | -------- | --------- | -------- | -------- |
 
-![Version](https://img.shields.io/badge/version-1.0.0-orange)
+![Version](https://img.shields.io/badge/version-1.0.1-orange)
 
 A lightweight BH1750 driver for ESP-IDF. Reads ambient light in lux over I2C, with resolution, measurement time, and mode (Continuous / One-Time) configurable via Kconfig.
 
@@ -32,7 +32,7 @@ The BH1750 has no chip-ID register to verify at init time. Instead, `bh1750_init
 ### Step 1: Add Component
 
 ```bash
-idf.py add-dependency --git https://github.com/quackonauty/ESP-IDF_ESP_BH1750_DRIVER.git --git-ref 1.0.0 esp_bh1750_driver
+idf.py add-dependency --git https://github.com/quackonauty/ESP-IDF_ESP_BH1750_DRIVER.git --git-ref 1.0.1 esp_bh1750_driver
 ```
 
 Or in `main/idf_component.yml`:
@@ -41,7 +41,7 @@ Or in `main/idf_component.yml`:
 dependencies:
   esp_bh1750_driver:
     git: https://github.com/quackonauty/ESP-IDF_ESP_BH1750_DRIVER.git
-    version: 1.0.0
+    version: 1.0.1
 ```
 
 Then:
@@ -226,6 +226,10 @@ Raise MTreg to see through a dark optical window (e.g. a smoked acrylic enclosur
 ---
 
 ## Changelog
+
+### 1.0.1
+
+- Fix: `set_measurement_time()` is now called unconditionally in `bh1750_init()` instead of only when `CONFIG_ESP_BH1750_DRIVER_MTREG` differs from the default (69), which caused an `unused-function` warning at the default setting. Sending the default MTreg explicitly is harmless and keeps the sensor's MTreg in a known state regardless of prior configuration.
 
 ### 1.0.0
 
